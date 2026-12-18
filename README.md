@@ -1,7 +1,6 @@
-
 # Distributed Request Aggregator
 
-A Python-based distributed microservices system demonstrating the Fan-out/Fan-in aggregation pattern and partial failure handling.
+A Python-based distributed microservices system demonstrating the Fan-out/Fan-in aggregation pattern, concurrent request processing, performance benchmarking, and partial failure handling.
 
 ## 1. Architecture
 
@@ -110,7 +109,7 @@ cd distributed-request-aggregator
 ### Build and start all services
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
 Docker Compose builds and starts all four containers.
@@ -146,7 +145,6 @@ Expected status:
 - Grade Service: Up (healthy)
 - Aggregator: Up (healthy)
 
-
 ### Access the API
 
 - Aggregator API: http://localhost:8000
@@ -168,6 +166,8 @@ The response contains student information, available courses, and academic grade
 | Service | Endpoint | Description |
 |---|---|---|
 | Aggregator | GET /dashboard/{student_id} | Combined dashboard |
+| Aggregator | GET /benchmark/sequential/{student_id} | Measures sequential execution time |
+| Aggregator | GET /benchmark/concurrent/{student_id} | Measures concurrent execution time |
 | Student | GET /students/{student_id} | Student information |
 | Course | GET /courses | List available courses |
 | Course | GET /courses/{course_id} | Course details |
@@ -191,11 +191,20 @@ Run the test suite:
 pytest -v
 ```
 
-The tests cover:
+The test suite currently contains six tests covering:
 
 - Successful aggregation.
 - Partial failure handling.
 - HTTP 404 responses.
+- Sequential benchmark endpoint.
+- Concurrent benchmark endpoint.
+- Service timeout handling.
+
+Expected result:
+
+```text
+6 passed
+```
 
 ## 8. Stopping the System
 
@@ -299,3 +308,80 @@ The experiments demonstrate:
 - Handling of HTTP error responses.
 - Recovery after service restart.
 - Preservation of successful results during partial failures.
+
+## 10. Performance Benchmarking
+
+The project includes two benchmark endpoints to compare sequential and concurrent request execution.
+
+### Execution Modes
+
+**Sequential execution**
+
+The Aggregator sends requests to the Student, Course, and Grade Services one after another. Each request must finish before the next begins.
+
+```http
+GET http://localhost:8000/benchmark/sequential/1
+```
+
+**Concurrent execution**
+
+The Aggregator sends requests to all three services concurrently using `asyncio.gather`.
+
+```http
+GET http://localhost:8000/benchmark/concurrent/1
+```
+
+Both endpoints return the execution time in milliseconds along with the aggregated dashboard data.
+
+### Simulated Network Latency
+
+To make the performance difference easier to observe, each backend service supports configurable artificial latency.
+
+Create a `.env` file in the project root:
+
+```env
+SIMULATED_LATENCY_SECONDS=0.2
+```
+
+Docker Compose passes this value to all three backend services.
+
+The default value is `0` when the variable is not configured. The `.env` file is excluded from Git.
+
+After creating or modifying `.env`, recreate the containers:
+
+```bash
+docker compose down
+
+docker compose up --build -d
+```
+
+### Benchmark Methodology
+
+The experiment was conducted with:
+
+- Three independent backend services.
+- Simulated latency of 200 ms per service.
+- Ten sequential benchmark requests.
+- Ten concurrent benchmark requests.
+- Execution time measured by the Aggregator using Python's `time.perf_counter()`.
+
+### Experimental Results
+
+| Metric | Sequential | Concurrent |
+|---|---:|---:|
+| Average execution time | 648.81 ms | 228.34 ms |
+| Median execution time | 647.34 ms | 227.99 ms |
+
+**Performance improvement:**
+
+- Average time saved: 420.47 ms.
+- Execution time reduction: 64.81%.
+- Speedup: approximately 2.84×.
+
+### Conclusion
+
+The experiment demonstrates the performance benefit of the Fan-out/Fan-in pattern.
+
+Concurrent execution significantly reduces the total response time because the Aggregator waits for the backend requests in parallel rather than executing them one after another.
+
+These measurements use controlled simulated latency and should not be interpreted as production network performance results.

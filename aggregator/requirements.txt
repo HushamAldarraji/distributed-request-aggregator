@@ -1,2 +1,4 @@
-fastapi[standard]
-httpx
+
+fastapi[standard]==0.168.3
+httpx==0.29.0
+uvicorn==0.58.0

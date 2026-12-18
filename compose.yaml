@@ -1,0 +1,30 @@
+
+services:
+
+  student-service:
+    build: ./student-service
+    ports:
+      - "8001:8001"
+
+  course-service:
+    build: ./course-service
+    ports:
+      - "8002:8002"
+
+  grade-service:
+    build: ./grade-service
+    ports:
+      - "8003:8003"
+
+  aggregator:
+    build: ./aggregator
+    ports:
+      - "8000:8000"
+    environment:
+      STUDENT_SERVICE_URL: http://student-service:8001
+      COURSE_SERVICE_URL: http://course-service:8002
+      GRADE_SERVICE_URL: http://grade-service:8003
+    depends_on:
+      - student-service
+      - course-service
+      - grade-service

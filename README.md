@@ -125,6 +125,28 @@ docker compose ps
 
 All four services should be running.
 
+### Service Health Checks
+
+Each container has a health check configured in Docker Compose.
+
+The health checks periodically send HTTP requests to the root endpoint of each service to verify that it is responding.
+
+The Aggregator uses Docker Compose dependency conditions (`service_healthy`) to wait until the Student, Course, and Grade Services are healthy before starting.
+
+To inspect the health status of all containers:
+
+```bash
+docker compose ps
+```
+
+Expected status:
+
+- Student Service: Up (healthy)
+- Course Service: Up (healthy)
+- Grade Service: Up (healthy)
+- Aggregator: Up (healthy)
+
+
 ### Access the API
 
 - Aggregator API: http://localhost:8000

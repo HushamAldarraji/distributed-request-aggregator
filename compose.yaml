@@ -5,16 +5,34 @@ services:
     build: ./student-service
     ports:
       - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   course-service:
     build: ./course-service
     ports:
       - "8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   grade-service:
     build: ./grade-service
     ports:
       - "8003:8003"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   aggregator:
     build: ./aggregator
@@ -25,6 +43,9 @@ services:
       COURSE_SERVICE_URL: http://course-service:8002
       GRADE_SERVICE_URL: http://grade-service:8003
     depends_on:
-      - student-service
-      - course-service
-      - grade-service
+      student-service:
+        condition: service_healthy
+      course-service:
+        condition: service_healthy
+      grade-service:
+        condition: service_healthy

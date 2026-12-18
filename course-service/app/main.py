@@ -1,4 +1,5 @@
-
+import asyncio
+import os
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI(
@@ -6,7 +7,15 @@ app = FastAPI(
     description="Provides university course information",
     version="1.0.0"
 )
+@app.middleware("http")
+async def simulate_latency(request, call_next):
+    delay = float(os.getenv("SIMULATED_LATENCY_SECONDS", "0"))
 
+    if delay > 0 and request.url.path != "/":
+        await asyncio.sleep(delay)
+
+    response = await call_next(request)
+    return response
 courses = {
     101: {
         "id": 101,

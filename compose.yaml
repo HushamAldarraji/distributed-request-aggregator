@@ -11,7 +11,8 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
-
+    environment:
+      SIMULATED_LATENCY_SECONDS: "0.2"
   course-service:
     build: ./course-service
     ports:
@@ -22,7 +23,8 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
-
+    environment:
+      SIMULATED_LATENCY_SECONDS: "0.2"
   grade-service:
     build: ./grade-service
     ports:
@@ -33,7 +35,8 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
-
+    environment:
+      SIMULATED_LATENCY_SECONDS: "0.2"
   aggregator:
     build: ./aggregator
     ports:

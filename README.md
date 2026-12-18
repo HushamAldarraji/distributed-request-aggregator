@@ -276,7 +276,7 @@ Verify its status:
 docker compose ps
 ```
 
-Send the dashboard request again.
+Wait until the Grade Service is healthy, then send the dashboard request again.
 
 **Observed result:**
 
@@ -364,24 +364,41 @@ The experiment was conducted with:
 - Ten sequential benchmark requests.
 - Ten concurrent benchmark requests.
 - Execution time measured by the Aggregator using Python's `time.perf_counter()`.
+- The experiment was repeated using a fresh clone of the GitHub repository to verify reproducibility.
 
 ### Experimental Results
 
-| Metric | Sequential | Concurrent |
-|---|---:|---:|
-| Average execution time | 648.81 ms | 228.34 ms |
-| Median execution time | 647.34 ms | 227.99 ms |
+#### Individual Measurements
 
-**Performance improvement:**
+| Run | Sequential (ms) | Concurrent (ms) |
+|---:|---:|---:|
+| 1 | 641.33 | 228.91 |
+| 2 | 651.81 | 226.26 |
+| 3 | 644.04 | 228.05 |
+| 4 | 646.44 | 229.80 |
+| 5 | 648.50 | 221.83 |
+| 6 | 645.58 | 230.01 |
+| 7 | 646.87 | 226.98 |
+| 8 | 645.54 | 227.83 |
+| 9 | 650.07 | 229.08 |
+| 10 | 643.25 | 228.36 |
+| **Average** | **646.34** | **227.71** |
+| **Median** | **646.01** | **228.21** |
 
-- Average time saved: 420.47 ms.
-- Execution time reduction: 64.81%.
+#### Performance Improvement
+
+- Average time saved: 418.63 ms.
+- Execution time reduction: 64.77%.
 - Speedup: approximately 2.84×.
 
 ### Conclusion
 
 The experiment demonstrates the performance benefit of the Fan-out/Fan-in pattern.
 
-Concurrent execution significantly reduces the total response time because the Aggregator waits for the backend requests in parallel rather than executing them one after another.
+Sequential execution accumulates the response times of the three backend services, whereas concurrent execution overlaps their processing and waiting times.
+
+The concurrent implementation achieved approximately 2.84× faster execution than the sequential implementation under the experimental conditions.
+
+The fresh-clone experiment produced results consistent with the original measurements, supporting the reproducibility of the experiment.
 
 These measurements use controlled simulated latency and should not be interpreted as production network performance results.
